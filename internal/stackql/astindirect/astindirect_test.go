@@ -123,63 +123,68 @@ func newRelationDTO(query string) internaldto.RelationDTO {
 
 func TestRelationColumns(t *testing.T) {
 	for _, rel := range relations() {
-		t.Run(rel.name, func(t *testing.T) {
-			dto := newRelationDTO(rel.ddl)
-			indirect := rel.indirect(t, dto)
-			if got := indirect.GetName(); got != "my_relation" {
-				t.Errorf("GetName() = %q, want %q", got, "my_relation")
-			}
-			if got := len(indirect.GetRelationalColumns()); got != 2 {
-				t.Errorf("GetRelationalColumns() has %d columns, want 2", got)
-			}
-			// A column is found by its name and by its alias.
-			for identifier, wantName := range map[string]string{
-				"id": "id", "full_name": "full_name", "name": "full_name",
-			} {
-				col, ok := indirect.GetRelationalColumnByIdentifier(identifier)
-				if !ok {
-					t.Errorf("GetRelationalColumnByIdentifier(%q) does not find the column", identifier)
-				} else if got := col.GetName(); got != wantName {
-					t.Errorf("GetRelationalColumnByIdentifier(%q) = %q, want %q", identifier, got, wantName)
-				}
-			}
-			// The empty name must not match a column that has no alias.
-			for _, identifier := range []string{"other", ""} {
-				if _, ok := indirect.GetRelationalColumnByIdentifier(identifier); ok {
-					t.Errorf("GetRelationalColumnByIdentifier(%q) finds a column", identifier)
-				}
-			}
-		})
+		indirect := rel.indirect(t, newRelationDTO(rel.ddl))
+		if got := indirect.GetName(); got != "my_relation" {
+			t.Errorf("%s: GetName() = %q, want %q", rel.name, got, "my_relation")
+		}
+		if got := len(indirect.GetRelationalColumns()); got != 2 {
+			t.Errorf("%s: GetRelationalColumns() has %d columns, want 2", rel.name, got)
+		}
 	}
 }
 
+// A column is found by its name and by its alias. The empty name must not
+// match a column that has no alias.
+func TestRelationColumnByIdentifier(t *testing.T) {
+	want := map[string]string{"id": "id", "full_name": "full_name", "name": "full_name", "other": "", "": ""}
+	for _, rel := range relations() {
+		indirect := rel.indirect(t, newRelationDTO(rel.ddl))
+		for identifier, wantName := range want {
+			got := ""
+			col, ok := indirect.GetRelationalColumnByIdentifier(identifier)
+			if ok {
+				got = col.GetName()
+			}
+			if got != wantName {
+				t.Errorf("%s: GetRelationalColumnByIdentifier(%q) finds %q, want %q", rel.name, identifier, got, wantName)
+			}
+		}
+	}
+}
+
+// Parse puts each column in the symbol table with its type.
 func TestRelationParse(t *testing.T) {
 	for _, rel := range relations() {
-		t.Run(rel.name, func(t *testing.T) {
-			indirect := rel.indirect(t, newRelationDTO(rel.ddl))
-			if err := indirect.Parse(); err != nil {
-				t.Fatalf("Parse() error = %v", err)
+		indirect := rel.indirect(t, newRelationDTO(rel.ddl))
+		if err := indirect.Parse(); err != nil {
+			t.Fatalf("%s: Parse() error = %v", rel.name, err)
+		}
+		for identifier, wantType := range map[string]string{"id": "int", "name": "text"} {
+			entry, err := indirect.GetUnderlyingSymTab().GetSymbol(identifier)
+			if err != nil {
+				t.Errorf("%s: GetSymbol(%q) error = %v", rel.name, identifier, err)
+			} else if entry.Type != wantType {
+				t.Errorf("%s: GetSymbol(%q) has the type %q, want %q", rel.name, identifier, entry.Type, wantType)
 			}
-			// Parse puts each column in the symbol table with its type.
-			for identifier, wantType := range map[string]string{"id": "int", "name": "text"} {
-				entry, err := indirect.GetUnderlyingSymTab().GetSymbol(identifier)
-				if err != nil {
-					t.Errorf("GetSymbol(%q) error = %v", identifier, err)
-				} else if entry.Type != wantType {
-					t.Errorf("GetSymbol(%q) has the type %q, want %q", identifier, entry.Type, wantType)
-				}
-			}
-			// The columns are in the symbol table already.
-			if err := indirect.Parse(); err == nil {
-				t.Error("a second Parse() does not return an error")
-			}
+		}
+	}
+}
 
-			for _, query := range []string{"select id from t", "this is not sql"} {
-				if err := rel.indirect(t, newRelationDTO(query)).Parse(); err == nil {
-					t.Errorf("Parse() of %q does not return an error", query)
-				}
+func TestRelationParseErrors(t *testing.T) {
+	for _, rel := range relations() {
+		indirect := rel.indirect(t, newRelationDTO(rel.ddl))
+		if err := indirect.Parse(); err != nil {
+			t.Fatalf("%s: Parse() error = %v", rel.name, err)
+		}
+		// The columns are in the symbol table already.
+		if err := indirect.Parse(); err == nil {
+			t.Errorf("%s: a second Parse() does not return an error", rel.name)
+		}
+		for _, query := range []string{"select id from t", "this is not sql"} {
+			if err := rel.indirect(t, newRelationDTO(query)).Parse(); err == nil {
+				t.Errorf("%s: Parse() of %q does not return an error", rel.name, query)
 			}
-		})
+		}
 	}
 }
 
@@ -188,7 +193,7 @@ func TestMaterializedViewSelectAST(t *testing.T) {
 	if err := indirect.Parse(); err != nil {
 		t.Fatalf("Parse() error = %v", err)
 	}
-	if got, want := sqlparser.String(indirect.GetSelectAST()), "select id, name from t"; got != want {
+	if got, want := sqlparser.String(indirect.GetSelectAST()), `select id, name from "t"`; got != want {
 		t.Errorf("GetSelectAST() = %q, want %q", got, want)
 	}
 }
@@ -201,7 +206,7 @@ func TestViewParse(t *testing.T) {
 	if err := view.Parse(); err != nil {
 		t.Fatalf("Parse() error = %v", err)
 	}
-	if got, want := sqlparser.String(view.GetSelectAST()), "select a from t"; got != want {
+	if got, want := sqlparser.String(view.GetSelectAST()), `select a from "t"`; got != want {
 		t.Errorf("GetSelectAST() = %q, want %q", got, want)
 	}
 

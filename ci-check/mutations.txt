@@ -1,0 +1,32 @@
+extended_table_metadata.go s/heirarchyObjects: +ex\.heirarchyObjects,/heirarchyObjects: nil,/
+extended_table_metadata.go s/selectItemsKey: +ex\.selectItemsKey,//
+extended_table_metadata.go s/alias: +ex\.alias,//
+extended_table_metadata.go s/inputTableName: +ex\.inputTableName,//
+extended_table_metadata.go s/indirect: +ex\.indirect,//
+extended_table_metadata.go s/sqlDataSource: +ex\.sqlDataSource,//
+extended_table_metadata.go s/isOnClauseHoistable: ex\.isOnClauseHoistable,//
+extended_table_metadata.go s/ex\.heirarchyObjects != otherStandard/otherStandard.heirarchyObjects != otherStandard/
+extended_table_metadata.go s/ex\.selectItemsKey != otherStandard/otherStandard.selectItemsKey != otherStandard/
+extended_table_metadata.go s/ex\.alias != otherStandard/otherStandard.alias != otherStandard/
+extended_table_metadata.go s/ex\.inputTableName != otherStandard/otherStandard.inputTableName != otherStandard/
+extended_table_metadata.go s/ex\.indirect != otherStandard/otherStandard.indirect != otherStandard/
+extended_table_metadata.go s/ex\.sqlDataSource != otherStandard/otherStandard.sqlDataSource != otherStandard/
+extended_table_metadata.go s/ex\.isOnClauseHoistable != otherStandard/otherStandard.isOnClauseHoistable != otherStandard/
+extended_table_metadata.go s/GetHeirarchyIDs\(\)\.IsPhysicalTable\(\)/GetHeirarchyIDs().IsMaterializedView()/
+extended_table_metadata.go s/GetHeirarchyIDs\(\)\.IsMaterializedView\(\)/GetHeirarchyIDs().IsPhysicalTable()/
+extended_table_metadata.go s/ex\.isOnClauseHoistable = isOnClauseHoistable/_ = isOnClauseHoistable/
+extended_table_metadata.go s/ex\.indirect = indirect/_ = indirect/
+extended_table_metadata.go s/ex\.selectItemsKey = k/_ = k/
+extended_table_metadata.go s/return ex\.heirarchyObjects\.GetHeirarchyIDs\(\)\.GetServiceStr\(\), nil/return ex.heirarchyObjects.GetHeirarchyIDs().GetResourceStr(), nil/
+extended_table_metadata.go s/return ex\.heirarchyObjects\.GetHeirarchyIDs\(\)\.GetMethodStr\(\), nil/return ex.heirarchyObjects.GetHeirarchyIDs().GetResourceStr(), nil/
+extended_table_metadata.go s/GetHeirarchyIDs\(\)\.GetStackQLTableName\(\)/GetHeirarchyIDs().GetTableName()/
+extended_table_metadata.go s/WithResponseSchemaStr\(rss\)/WithResponseSchemaStr("")/
+extended_table_metadata.go s/GetUniqueID\(\) string \{\n\tif ex\.alias != ""/GetUniqueID() string {\n\tif ex.alias == ""/
+extended_table_metadata.go s/GetQueryUniqueID\(\) string \{\n\tif ex\.alias != ""/GetQueryUniqueID() string {\n\tif ex.alias == ""/
+extended_table_metadata.go s/return ex\.inputTableName, nil/return ex.alias, nil/
+hierarchy_objects.go s/isAwait: +isAwait,//
+hierarchy_objects.go s/ho\.indirect = indirect/_ = indirect/
+hierarchy_objects.go s/ho\.sqlDataSource = sqlDataSource/_ = sqlDataSource/
+hierarchy_objects.go s/return ho\.heirarchyIDs\.IsPgInternalObject\(\)/return false/
+hierarchy_objects.go s/return ho\.heirarchyIDs\.GetView\(\)/return nil, false/
+hierarchy_objects.go s/return ho\.heirarchyIDs\.GetSubquery\(\)/return nil, false/

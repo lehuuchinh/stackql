@@ -1,32 +1,26 @@
-extended_table_metadata.go s/heirarchyObjects: +ex\.heirarchyObjects,/heirarchyObjects: nil,/
-extended_table_metadata.go s/selectItemsKey: +ex\.selectItemsKey,//
-extended_table_metadata.go s/alias: +ex\.alias,//
-extended_table_metadata.go s/inputTableName: +ex\.inputTableName,//
-extended_table_metadata.go s/indirect: +ex\.indirect,//
-extended_table_metadata.go s/sqlDataSource: +ex\.sqlDataSource,//
-extended_table_metadata.go s/isOnClauseHoistable: ex\.isOnClauseHoistable,//
-extended_table_metadata.go s/ex\.heirarchyObjects != otherStandard/otherStandard.heirarchyObjects != otherStandard/
-extended_table_metadata.go s/ex\.selectItemsKey != otherStandard/otherStandard.selectItemsKey != otherStandard/
-extended_table_metadata.go s/ex\.alias != otherStandard/otherStandard.alias != otherStandard/
-extended_table_metadata.go s/ex\.inputTableName != otherStandard/otherStandard.inputTableName != otherStandard/
-extended_table_metadata.go s/ex\.indirect != otherStandard/otherStandard.indirect != otherStandard/
-extended_table_metadata.go s/ex\.sqlDataSource != otherStandard/otherStandard.sqlDataSource != otherStandard/
-extended_table_metadata.go s/ex\.isOnClauseHoistable != otherStandard/otherStandard.isOnClauseHoistable != otherStandard/
-extended_table_metadata.go s/GetHeirarchyIDs\(\)\.IsPhysicalTable\(\)/GetHeirarchyIDs().IsMaterializedView()/
-extended_table_metadata.go s/GetHeirarchyIDs\(\)\.IsMaterializedView\(\)/GetHeirarchyIDs().IsPhysicalTable()/
-extended_table_metadata.go s/ex\.isOnClauseHoistable = isOnClauseHoistable/_ = isOnClauseHoistable/
-extended_table_metadata.go s/ex\.indirect = indirect/_ = indirect/
-extended_table_metadata.go s/ex\.selectItemsKey = k/_ = k/
-extended_table_metadata.go s/return ex\.heirarchyObjects\.GetHeirarchyIDs\(\)\.GetServiceStr\(\), nil/return ex.heirarchyObjects.GetHeirarchyIDs().GetResourceStr(), nil/
-extended_table_metadata.go s/return ex\.heirarchyObjects\.GetHeirarchyIDs\(\)\.GetMethodStr\(\), nil/return ex.heirarchyObjects.GetHeirarchyIDs().GetResourceStr(), nil/
-extended_table_metadata.go s/GetHeirarchyIDs\(\)\.GetStackQLTableName\(\)/GetHeirarchyIDs().GetTableName()/
-extended_table_metadata.go s/WithResponseSchemaStr\(rss\)/WithResponseSchemaStr("")/
-extended_table_metadata.go s/GetUniqueID\(\) string \{\n\tif ex\.alias != ""/GetUniqueID() string {\n\tif ex.alias == ""/
-extended_table_metadata.go s/GetQueryUniqueID\(\) string \{\n\tif ex\.alias != ""/GetQueryUniqueID() string {\n\tif ex.alias == ""/
-extended_table_metadata.go s/return ex\.inputTableName, nil/return ex.alias, nil/
-hierarchy_objects.go s/isAwait: +isAwait,//
-hierarchy_objects.go s/ho\.indirect = indirect/_ = indirect/
-hierarchy_objects.go s/ho\.sqlDataSource = sqlDataSource/_ = sqlDataSource/
-hierarchy_objects.go s/return ho\.heirarchyIDs\.IsPgInternalObject\(\)/return false/
-hierarchy_objects.go s/return ho\.heirarchyIDs\.GetView\(\)/return nil, false/
-hierarchy_objects.go s/return ho\.heirarchyIDs\.GetSubquery\(\)/return nil, false/
+view_indirect.go s/return v\.isElide/return false/
+view_indirect.go s/return ViewType/return SelectType/
+view_indirect.go s/; matching \{/; !matching {/
+view_indirect.go s/return v\.next, v\.next != nil/return v.next, true/
+view_indirect.go s/GetIdentifier\(\) == name/GetIdentifier() != name/
+view_indirect.go s/return v\.underlyingSymbolTable/return nil/
+materialized_view_indirect.go s/return MaterializedViewType/return ViewType/
+materialized_view_indirect.go s/col\.GetName\(\) == name/false/
+materialized_view_indirect.go s/col\.GetAlias\(\) != "" && //
+materialized_view_indirect.go s/&& col\.GetAlias\(\) == name/\&\& false/
+materialized_view_indirect.go s/return v\.selectStmt/return nil/
+materialized_view_indirect.go s/return v\.viewDTO\.GetColumns\(\)/return nil/
+physical_table_indirect.go s/return PhysicalTableType/return ViewType/
+physical_table_indirect.go s/col\.GetName\(\) == name/false/
+physical_table_indirect.go s/col\.GetAlias\(\) != "" && //
+physical_table_indirect.go s/&& col\.GetAlias\(\) == name/\&\& false/
+physical_table_indirect.go s/return v\.tableDTO\.GetName\(\)/return ""/
+select_indirect.go s/return SelectType/return ViewType/
+select_indirect.go s/return v\.selectObj/return nil/
+select_indirect.go s/GetIdentifier\(\) == name/GetIdentifier() != name/
+select_indirect.go s/return v\.selCtx\n/return nil\n/
+subquery_indirect.go s/return SubqueryType/return ViewType/
+subquery_indirect.go s/return v\.subQueryDTO\.GetAlias\(\)\.GetRawVal\(\)/return ""/
+subquery_indirect.go s/return v\.selCtx\.GetCtrlColumnRepeats\(\)/return 0/
+subquery_indirect.go s/return v\.selectStmt/return nil/
+subquery_indirect.go s/GetIdentifier\(\) == name/GetIdentifier() != name/
